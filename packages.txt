@@ -1,0 +1,54 @@
+# Packages for the dwm-style Hyprland rice (Arch / CachyOS names).
+# Lines starting with # are ignored by install.sh. Versions are the ones the
+# original machine ran (CachyOS, Dec 2026).
+
+# --- compositor + session (Hyprland MUST be >= 0.57: the config is Lua) ---
+hyprland                     # 0.57.2
+xdg-desktop-portal-hyprland
+hyprlock                     # lock screen
+hyprpolkitagent              # polkit auth popups
+swaybg                       # wallpaper
+swayidle                     # lock before sleep
+gnome-keyring                # keeps app logins between restarts
+
+# --- bar, launcher, notifications ---
+waybar
+fuzzel                       # Super+P app launcher
+wmenu                        # Super+Shift+P dmenu-style command runner
+mako                         # notifications
+
+# --- terminal + shell ---
+foot                         # fallback terminal styled like st
+fish
+fish-pure-prompt             # pure prompt (used outside Hyprland)
+cachyos-fish-config          # optional: "done" notifications. CachyOS repo only
+eza
+bat
+fastfetch
+micro
+btop
+expac
+
+# --- utilities used by keybinds / bar ---
+grim
+slurp
+brightnessctl
+wireplumber
+pavucontrol
+dolphin                      # Super+E
+
+# --- theming ---
+qt6ct
+breeze
+breeze-gtk
+capitaine-cursors
+xsettingsd
+
+# --- fonts ---
+gsfonts                      # Nimbus Mono PS: the main rice font
+ttf-meslo-nerd               # bar icons
+noto-fonts                   # Noto Sans Mono is what Quill actually renders (FreeMono isn't installed)
+ttf-hack
+
+# --- needed to build the Quill terminal (install.sh adds rust only if cargo is missing) ---
+git

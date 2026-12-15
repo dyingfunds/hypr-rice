@@ -1,0 +1,9 @@
+font=Nimbus Mono PS Bold 11
+background-color=#222222
+text-color=#eeeeee
+border-color=#bbbbbb
+border-size=1
+border-radius=0
+padding=6
+margin=26,10,0,0
+default-timeout=5000

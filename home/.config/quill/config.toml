@@ -1,0 +1,68 @@
+# Quill settings. Right-click in Quill to change these with a menu.
+
+[colors]
+# Mono, Paper, Ink, Midnight, Phosphor, Amber, Blush, Custom
+theme = "Blush"
+program_colors = 100
+
+[text]
+font = "FreeMono"
+font_size = 12
+line_height = 100
+thickness = 0
+
+[cursor]
+# Beam, Block, Underline
+cursor_shape = "Beam"
+cursor_thickness = 1
+# Off, Flash, Pulse
+cursor_flash = "Pulse"
+cursor_glide = true
+cursor_glide_time = 180
+cursor_hollow = false
+
+[trail]
+trail = true
+# Blade, Ribbon, Ghosts
+trail_style = "Blade"
+# While typing, Always
+trail_when = "While typing"
+trail_length = 260
+trail_width = 75
+trail_opacity = 60
+trail_glow = 35
+trail_sparks = 1
+trail_matches_cursor = true
+
+[opening]
+opening = false
+# Quill, Slice, Fade
+opening_style = "Quill"
+opening_time = 1000
+opening_logo_size = 40
+
+[window]
+padding = 28
+border_width = 1
+opacity = 100
+remember_window = true
+title_bar = false
+menu_size = 100
+# 30, 60, 120, 144
+frame_rate = "60"
+
+[terminal]
+# Cursor only, My shell's
+prompt = "My shell's"
+greeting = false
+shell = ""
+start_folder = ""
+scrollback = 10000
+scroll_speed = 3
+copy_on_select = false
+middle_click_paste = true
+# Off, Flash border
+bell = "Flash border"
+
+[about]
+check_for_updates = true

@@ -1,0 +1,63 @@
+// dwm-style bar: Roman-numeral tags, layout symbol, window title, clock
+{
+  "layer": "top",
+  "position": "top",
+  "height": 20,
+  "spacing": 0,
+  "modules-left": ["hyprland/workspaces", "custom/layout", "hyprland/window"],
+  "modules-right": ["pulseaudio", "network", "battery", "clock"],
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "persistent-workspaces": { "*": 9 },
+    "on-click": "activate",
+    "format-icons": {
+      "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V",
+      "6": "VI", "7": "VII", "8": "VIII", "9": "IX"
+    }
+  },
+  // dwm's tile layout symbol
+  "custom/layout": { "format": "[]=", "tooltip": false },
+  "hyprland/window": {
+    "format": "{class}",
+    "rewrite": { "^(foot|quill)$": "st", "": "" },
+    "max-length": 80,
+    "separate-outputs": true
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 muted",
+    "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "pavucontrol",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "tooltip-format": "{desc}"
+  },
+  "network": {
+    "interface": "wlan0",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "format-disabled": "󰖪",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-disconnected": "Wi-Fi disconnected",
+    "interval": 5
+  },
+  "battery": {
+    "bat": "BAT0",
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "states": { "warning": 25, "critical": 10 },
+    "tooltip-format": "{timeTo}",
+    "interval": 30
+  },
+  "clock": {
+    "format": "{:%Y-%m-%d %I:%M:%S %p}",
+    "interval": 1,
+    "tooltip": false
+  }
+}
