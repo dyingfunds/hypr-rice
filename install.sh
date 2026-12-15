@@ -81,5 +81,8 @@ if [ "$(basename "${SHELL:-}")" != fish ] && command -v fish >/dev/null; then
 fi
 [ -d "$BACKUP" ] && echo "Old files you had were moved to $BACKUP"
 
-say "Done. Log out and pick the Hyprland session (or run: start-hyprland)."
-echo "Super+Return terminal, Super+P apps, Super+1..9 tags, Super+Shift+Q quit."
+# void/install.sh calls this script and prints its own closing message
+if [ -z "${RICE_CALLED_FROM_VOID:-}" ]; then
+    say "Done. Log out and pick the Hyprland session (or run: start-hyprland)."
+    echo "Super+Return terminal, Super+P apps, Super+1..9 tags, Super+Shift+Q quit."
+fi

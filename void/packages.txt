@@ -1,0 +1,63 @@
+# Void Linux (xbps) packages for the rice. Lines starting with # are ignored.
+# Checked against void-packages and Makrennel/hyprland-void in Dec 2026.
+
+# --- from the third-party hyprland-void repo (install.sh adds it) ---
+hyprland                     # 0.49 there; uses void/hyprland.conf, not hyprland.lua
+xdg-desktop-portal-hyprland
+hyprlock
+hyprpolkitagent
+
+# --- session plumbing (Void has no systemd) ---
+dbus
+elogind                      # loginctl lock-session, seat access
+polkit
+pipewire
+wireplumber
+gnome-keyring
+mesa-dri                     # graphics drivers; add your GPU's own if needed
+
+# --- bar, launcher, notifications, wallpaper ---
+Waybar
+fuzzel
+wmenu
+mako
+swaybg
+swayidle
+
+# --- terminal + shell ---
+foot
+fish-shell
+eza
+bat
+fastfetch
+micro
+btop
+jq                           # Alt+Tab script
+
+# --- utilities used by keybinds / bar ---
+grim
+slurp
+brightnessctl
+pavucontrol
+dolphin
+
+# --- theming (capitaine-cursors isn't packaged: install.sh copies the bundled one) ---
+qt6ct
+breeze
+breeze-gtk
+xsettingsd
+
+# --- fonts ---
+gsfonts                      # Nimbus Mono PS: the main rice font
+nerd-fonts                   # bar icons (MesloLGL Nerd Font Propo)
+noto-fonts-ttf
+font-hack-ttf
+
+# --- to build Quill ---
+git
+rust
+cargo
+pkg-config
+fontconfig-devel
+libxkbcommon-devel
+wayland-devel

@@ -36,6 +36,43 @@ Then log out and choose the Hyprland session. Options: `--no-packages` and `--no
 6. `mkdir -p ~/Pictures/Screenshots` (the Print key saves there).
 7. Optional: `chsh -s /usr/bin/fish`
 
+## Void Linux
+
+Void has no official Hyprland package. The community repo [Makrennel/hyprland-void](https://github.com/Makrennel/hyprland-void) has **Hyprland 0.49**, which can't read the Lua config. The `void/` folder has the same rice ported to the classic `hyprland.conf` syntax, plus a Void installer:
+
+```bash
+tar xzf hypr-rice.tar.gz     # or: git clone https://github.com/dyingfunds/hypr-rice
+cd hypr-rice
+./void/install.sh
+```
+
+`void/install.sh`:
+1. adds the hyprland-void xbps repo for your architecture (x86_64/aarch64, glibc/musl). xbps asks you to accept its signing key;
+2. installs everything in `void/packages.txt` with `xbps-install`;
+3. enables the `dbus` and `elogind` runit services (`loginctl lock-session` and seat access need them);
+4. links the WirePlumber and pipewire-pulse configs into `/etc/pipewire/pipewire.conf.d/`, so the `pipewire` that Hyprland starts brings up audio;
+5. runs the shared `install.sh --no-packages`: Quill, dotfiles, wallpapers, path fixes;
+6. installs `void/hyprland.conf` as `~/.config/hypr/hyprland.conf`, removes `hyprland.lua`, and adds `~/.config/hypr/scripts/cycle-windows.sh`;
+7. unpacks the bundled `capitaine-cursors` theme into `~/.local/share/icons` (not packaged on Void; LGPL-3, license in `void/extras/`);
+8. installs the [pure](https://github.com/pure-fish/pure) fish prompt into `~/.config/fish` (not packaged on Void).
+
+Then reboot once, log in on a TTY and run `dbus-run-session Hyprland`. Use `--no-packages` to skip steps 1–4 and `--no-quill` to skip building Quill.
+
+How the Void config differs from the Lua one:
+
+| Lua (0.57) | Void (`void/hyprland.conf`, 0.49) |
+|---|---|
+| `systemctl --user start hyprpolkitagent` | starts the agent binary directly (`/usr/libexec/hyprpolkitagent`) |
+| audio started by systemd user services | `exec-once = pipewire` |
+| keyring started by systemd/D-Bus | `exec-once = gnome-keyring-daemon --start --components=secrets` |
+| Alt+Tab is a Lua function | `scripts/cycle-windows.sh` (hyprctl + jq), same order and behavior |
+| `hl.env("PATH", ...)` adds `~/.local/bin` | not needed: the terminal is called by full path, and fish adds `~/.local/bin` |
+| — | `env = XCURSOR_THEME,capitaine-cursors` so the cursor matches outside GTK apps |
+
+Everything else matches: look, gaps, colors, window rules and every keybind. All option, dispatcher and window-rule names were checked against Hyprland's v0.49.0 source. It hasn't been booted on a real Void machine yet, so report anything that's off.
+
+On Void, the fish `update`/`mirror`/`cleanup` abbreviations still call pacman. Change them to `sudo xbps-install -Su` and `sudo xbps-remove -Oo` if you use them.
+
 ## What's in the bundle
 
 | Path (under `home/`) | What it does |
@@ -56,6 +93,7 @@ Then log out and choose the Hyprland session. Options: `--no-packages` and `--no
 | `Pictures/Wallpapers/hills.jpg` | **The wallpaper in use** (swaybg + hyprlock) |
 | `Pictures/Wallpapers/plaid-carnations.png`, `wallhaven-r7yj8j.jpg` | Spare wallpapers that were also on the machine |
 | `preview/desktop.png` | Screenshot of the finished rice |
+| `void/` (outside `home/`) | Void Linux support: `hyprland.conf` for Hyprland 0.49, `scripts/cycle-windows.sh`, `packages.txt`, `install.sh`, bundled cursor theme |
 
 ## Keybinds
 
@@ -102,7 +140,7 @@ Then log out and choose the Hyprland session. Options: `--no-packages` and `--no
 
 ## Things to adjust on a different machine
 
-- **Hyprland version.** `hyprland.lua` uses the Lua config API (`hl.config`, `hl.bind`, `hl.dsp.*`) from Hyprland **0.57**. Older Hyprland only reads `hyprland.conf` and will ignore this file: upgrade, or port it to the old hyprlang syntax using the same values.
+- **Hyprland version.** `hyprland.lua` uses the Lua config API (`hl.config`, `hl.bind`, `hl.dsp.*`) from Hyprland **0.57**. Older Hyprland only reads `hyprland.conf` and will ignore this file. Use `void/hyprland.conf` instead: it is the same rice in the classic syntax, checked against 0.49 (see "Void Linux"); copy it plus `void/scripts/` into `~/.config/hypr/`.
 - **Waybar network/battery.** `config.jsonc` hard-codes `"interface": "wlan0"` and `"bat": "BAT0"`. Check yours with `ip link` and `ls /sys/class/power_supply`, or delete those two lines so Waybar picks one itself.
 - **Monitor.** `hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })`: change `scale` for HiDPI screens.
 - **Bar vertical centering** in `style.css` was tuned by eye for Nimbus Mono PS at 13 px on a 1080p screen.
@@ -114,7 +152,7 @@ Then log out and choose the Hyprland session. Options: `--no-packages` and `--no
 ## Notes for an AI agent reproducing this
 
 - Treat `home/` as the source of truth: copy it 1:1 into `$HOME`. The appendix below is the same content for reading, not a second copy to apply.
-- Run `./install.sh` if the target runs Arch or CachyOS. On another distro, map the names in `packages.txt` to that distro's packages and follow "Manual install". Hyprland ≥ 0.57 is required (see above).
+- Run `./install.sh` if the target runs Arch or CachyOS, or `./void/install.sh` on Void Linux. On another distro, map the names in `packages.txt` to that distro's packages and follow "Manual install". Hyprland ≥ 0.57 is required (see above).
 - After copying, the only path to fix is `/home/ace` → the real `$HOME` in `~/.config/fuzzel/fuzzel.ini`. `hyprland.lua` already builds paths with `os.getenv("HOME")`.
 - The main terminal is **Quill** (`~/.local/bin/quill`), a small Rust terminal built from GitHub. If it can't be built, set `local terminal = "foot"` in `hyprland.lua` and `terminal=foot -e` in `fuzzel.ini`. `foot.ini` is already styled to match.
 - Autostart is in the `hl.on("hyprland.start", ...)` block: waybar, swaybg, mako, swayidle (locks before sleep), hyprpolkitagent.
@@ -125,7 +163,7 @@ Then log out and choose the Hyprland session. Options: `--no-packages` and `--no
 
 # Appendix: full text of every config file
 
-Wallpapers, the screenshot, GTK button SVGs, and micro's bundled colorschemes/syntax files are in the archive but not printed here.
+Wallpapers, the screenshot, GTK button SVGs, the bundled cursor theme, and micro's bundled colorschemes/syntax files are in the archive but not printed here. The Void config and Alt+Tab script come last.
 
 ## `~/.config/btop/btop.conf`
 
@@ -1697,6 +1735,191 @@ gtk-sound-theme-name="ocean"
 gtk-icon-theme-name="breeze-dark"
 gtk-font-name="Noto Sans,  10"
 
+
+````
+
+## `void/hyprland.conf (in the repo)`
+
+````ini
+# dwm-on-OpenIndiana look for Hyprland 0.49 (classic hyprland.conf syntax).
+# Port of ../home/.config/hypr/hyprland.lua for distros without Hyprland 0.57,
+# such as Void Linux. Flat gray windows with thin light borders over a landscape,
+# no animations, no rounding, no blur, no shadows. dwm-style master layout and keys.
+# Void has no systemd: services are started here directly instead.
+
+monitor = , preferred, auto, 1
+
+$terminal = ~/.local/bin/quill
+$menu = wmenu-run -f "Nimbus Mono PS Bold 11" -N 222222 -n eeeeee -M 222222 -m eeeeee -S bbbbbb -s 222222
+
+#### autostart ####
+# PipeWire starts WirePlumber and pipewire-pulse itself once void/install.sh has
+# linked their configs into /etc/pipewire/pipewire.conf.d/.
+exec-once = pipewire
+exec-once = waybar
+exec-once = swaybg -m fill -i ~/Pictures/Wallpapers/hills.jpg
+exec-once = mako
+# lock on lid close / suspend and on `loginctl lock-session` (Super+Shift+L); needs elogind
+exec-once = swayidle -w before-sleep 'loginctl lock-session; sleep 1' lock 'pidof hyprlock || (hyprlock &)'
+# polkit agent: Void installs it in /usr/libexec, Arch in /usr/lib/hyprpolkitagent
+exec-once = sh -c 'for p in /usr/libexec/hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent; do [ -x "$p" ] && exec "$p"; done'
+exec-once = gnome-keyring-daemon --start --components=secrets
+# exec-once = $terminal -e fish -C "fastfetch -c rice"
+
+env = XCURSOR_THEME,capitaine-cursors
+env = XCURSOR_SIZE,24
+env = HYPRCURSOR_SIZE,24
+# Qt apps (Dolphin etc.) follow the dark Breeze palette from qt6ct, no Plasma needed
+env = QT_QPA_PLATFORMTHEME,qt6ct
+
+#### look ####
+general {
+    layout = master
+    gaps_in = 14
+    gaps_out = 34
+    border_size = 2
+    col.active_border = rgb(bbbbbb)
+    col.inactive_border = rgb(444444)
+    resize_on_border = true
+}
+
+decoration {
+    rounding = 0
+    active_opacity = 1.0
+    inactive_opacity = 1.0
+    shadow {
+        enabled = false
+    }
+    blur {
+        enabled = false
+    }
+}
+
+animations {
+    enabled = false
+}
+
+master {
+    new_status = master
+    mfact = 0.55
+}
+
+ecosystem {
+    no_update_news = true
+    no_donation_nag = true
+}
+
+misc {
+    disable_hyprland_logo = true
+    disable_splash_rendering = true
+    force_default_wallpaper = 0
+    background_color = rgb(222222)
+}
+
+input {
+    kb_layout = us
+    follow_mouse = 1
+    touchpad {
+        natural_scroll = false
+        tap-to-click = true
+    }
+}
+
+# Quill restores its last window size, which can make Hyprland float it.
+# Floating windows always sit above tiled ones, so keep Quill tiled.
+windowrule = tile, class:^(quill)$
+windowrule = suppressevent maximize, class:.*
+
+#### keys: dwm defaults plus a few extras ####
+$mod = SUPER
+
+bind = $mod SHIFT, Return, exec, $terminal
+bind = $mod, Return, exec, $terminal
+bind = $mod, P, exec, fuzzel                 # installed apps
+bind = $mod SHIFT, P, exec, $menu            # dmenu-style: any command by name
+bind = $mod, E, exec, dolphin                # file manager
+bind = $mod, C, killactive,
+bind = $mod SHIFT, C, killactive,            # dwm's original
+bind = $mod SHIFT, Q, exit,
+bind = $mod SHIFT, L, exec, loginctl lock-session
+
+bind = $mod, J, layoutmsg, cyclenext
+bind = $mod, K, layoutmsg, cycleprev
+bind = $mod SHIFT, J, layoutmsg, swapnext
+bind = $mod SHIFT, K, layoutmsg, swapprev
+bind = $mod, H, layoutmsg, mfact -0.05
+bind = $mod, L, layoutmsg, mfact +0.05
+bind = $mod, Z, layoutmsg, swapwithmaster master
+bind = $mod, I, layoutmsg, addmaster
+bind = $mod, D, layoutmsg, removemaster
+
+bind = $mod SHIFT, Space, togglefloating,
+bind = $mod, F, fullscreen,
+bind = $mod, B, exec, pkill -SIGUSR1 waybar
+
+bind = $mod, 1, workspace, 1
+bind = $mod, 2, workspace, 2
+bind = $mod, 3, workspace, 3
+bind = $mod, 4, workspace, 4
+bind = $mod, 5, workspace, 5
+bind = $mod, 6, workspace, 6
+bind = $mod, 7, workspace, 7
+bind = $mod, 8, workspace, 8
+bind = $mod, 9, workspace, 9
+bind = $mod SHIFT, 1, movetoworkspacesilent, 1
+bind = $mod SHIFT, 2, movetoworkspacesilent, 2
+bind = $mod SHIFT, 3, movetoworkspacesilent, 3
+bind = $mod SHIFT, 4, movetoworkspacesilent, 4
+bind = $mod SHIFT, 5, movetoworkspacesilent, 5
+bind = $mod SHIFT, 6, movetoworkspacesilent, 6
+bind = $mod SHIFT, 7, movetoworkspacesilent, 7
+bind = $mod SHIFT, 8, movetoworkspacesilent, 8
+bind = $mod SHIFT, 9, movetoworkspacesilent, 9
+bind = $mod, Tab, workspace, previous
+
+# Alt+Tab / Alt+Shift+Tab: step through the windows on the current tag only
+# (left to right, top to bottom). Never switches to another tag.
+bind = ALT, Tab, exec, ~/.config/hypr/scripts/cycle-windows.sh 1
+bind = ALT SHIFT, Tab, exec, ~/.config/hypr/scripts/cycle-windows.sh -1
+
+bindm = $mod, mouse:272, movewindow
+bindm = $mod, mouse:273, resizewindow
+
+# screenshots to ~/Pictures/Screenshots: whole screen / a region
+bind = , Print, exec, grim ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png
+bind = SHIFT, Print, exec, grim -g "$(slurp)" ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png
+
+# laptop keys
+bindel = , XF86AudioRaiseVolume, exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bindel = , XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindl = , XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindl = , XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindel = , XF86MonBrightnessUp, exec, brightnessctl -e4 -n2 set 5%+
+bindel = , XF86MonBrightnessDown, exec, brightnessctl -e4 -n2 set 5%-
+
+````
+
+## `void/scripts/cycle-windows.sh (in the repo)`
+
+````sh
+#!/bin/sh
+# Alt+Tab for void/hyprland.conf: focus the next (1) or previous (-1) window on
+# the current workspace only, ordered left to right, then top to bottom.
+# Same behaviour as the Lua cycle_windows() in hyprland.lua. Needs jq.
+step=${1:-1}
+ws=$(hyprctl -j activeworkspace | jq '.id') || exit 0
+active=$(hyprctl -j activewindow | jq -r '.address // ""')
+
+next=$(hyprctl -j clients | jq -r --argjson ws "$ws" --arg active "$active" --argjson step "$step" '
+    [ .[] | select(.mapped and (.hidden | not) and .workspace.id == $ws) ]
+    | sort_by(.at[0], .at[1])
+    | if length < 2 then empty else
+        (map(.address) | index($active)) as $cur
+        | if $cur == null then .[0].address
+          else .[(($cur + $step) % length + length) % length].address end
+      end')
+
+[ -n "$next" ] && hyprctl dispatch focuswindow "address:$next" >/dev/null
 
 ````
 
