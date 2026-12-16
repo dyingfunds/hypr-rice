@@ -11,7 +11,7 @@
   "display": {
     "separator": "",
     "color": { "keys": "white", "title": "white", "output": "default" },
-    "key": { "width": 9 }
+    "key": { "width": 10 }
   },
   "modules": [
     { "type": "title", "format": "{user-name}@{host-name}" },

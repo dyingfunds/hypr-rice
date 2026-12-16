@@ -21,6 +21,7 @@ Waybar
 fuzzel
 wmenu
 mako
+blueman                      # Bluetooth tray icon in Waybar
 swaybg
 swayidle
 

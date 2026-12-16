@@ -63,6 +63,7 @@ How the Void config differs from the Lua one:
 | Lua (0.57) | Void (`void/hyprland.conf`, 0.49) |
 |---|---|
 | `systemctl --user start hyprpolkitagent` | starts the agent binary directly (`/usr/libexec/hyprpolkitagent`) |
+| power menu uses `systemctl suspend/reboot/poweroff` | `void/install.sh` switches it to `loginctl` (elogind) |
 | audio started by systemd user services | `exec-once = pipewire` |
 | keyring started by systemd/D-Bus | `exec-once = gnome-keyring-daemon --start --components=secrets` |
 | Alt+Tab is a Lua function | `scripts/cycle-windows.sh` (hyprctl + jq), same order and behavior |
@@ -79,7 +80,8 @@ On Void, the fish `update`/`mirror`/`cleanup` abbreviations still call pacman. C
 |---|---|
 | `.config/hypr/hyprland.lua` | Main Hyprland config, written in **Lua** (Hyprland ≥ 0.57). Look, keybinds, autostart, window rules, Alt+Tab script |
 | `.config/hypr/hyprlock.conf` | Lock screen: blurred `hills.jpg`, big clock, flat square password box |
-| `.config/waybar/` | dwm-style bar: tags I–IX with dwm's occupied-tag squares, `[]=` layout symbol, window class, volume, wifi, battery, clock |
+| `.config/waybar/` | dwm-style bar: tags I–IX with dwm's occupied-tag squares, `[]=` layout symbol, window class, system tray (Blueman Bluetooth), volume, wifi, battery, clock, and a ⏻ power button |
+| `.config/waybar/scripts/power-menu.sh` | Power menu opened by the ⏻ button: lock, suspend, logout, reboot, shutdown (shown with fuzzel) |
 | `.config/fuzzel/fuzzel.ini` | Super+P launcher: centered dmenu-style list, no icons |
 | `.config/mako/config` | Notifications in the bar colors |
 | `.config/foot/foot.ini` | st look-alike terminal (fallback; the rice uses Quill) |
@@ -123,6 +125,7 @@ On Void, the fish `update`/`mirror`/`cleanup` abbreviations still call pacman. C
 | Super+Left drag / Right drag | Move / resize window |
 | Print / Shift+Print | Screenshot whole screen / region to `~/Pictures/Screenshots` |
 | Volume, mic, brightness keys | wpctl / brightnessctl |
+| Click ⏻ in the bar | Power menu: lock / suspend / logout / reboot / shutdown |
 
 ## Palette and fonts
 
@@ -490,7 +493,7 @@ custom_gpu_name5 = ""
   "display": {
     "separator": "",
     "color": { "keys": "white", "title": "white", "output": "default" },
-    "key": { "width": 9 }
+    "key": { "width": 10 }
   },
   "modules": [
     { "type": "title", "format": "{user-name}@{host-name}" },
@@ -1180,6 +1183,8 @@ hl.on("hyprland.start", function()
     -- lock on lid close / suspend and on `loginctl lock-session` (Super+Shift+L)
     hl.exec_cmd([[swayidle -w before-sleep 'loginctl lock-session; sleep 1' lock 'pidof hyprlock || (hyprlock &)']])
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- Bluetooth tray icon (shows in Waybar's tray)
+    hl.exec_cmd("blueman-applet")
     -- hl.exec_cmd(terminal .. ' -e fish -C "fastfetch -c rice"')
 end)
 
@@ -1582,7 +1587,10 @@ check_for_updates = true
   "height": 20,
   "spacing": 0,
   "modules-left": ["hyprland/workspaces", "custom/layout", "hyprland/window"],
-  "modules-right": ["pulseaudio", "network", "battery", "clock"],
+  "modules-right": ["tray", "pulseaudio", "network", "battery", "clock", "custom/power"],
+
+  // system tray: holds the Blueman Bluetooth icon
+  "tray": { "icon-size": 14, "spacing": 6 },
 
   "hyprland/workspaces": {
     "format": "{icon}",
@@ -1636,8 +1644,32 @@ check_for_updates = true
     "format": "{:%Y-%m-%d %I:%M:%S %p}",
     "interval": 1,
     "tooltip": false
+  },
+  // power menu: left-click opens lock/suspend/logout/reboot/shutdown
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power menu",
+    "on-click": "~/.config/waybar/scripts/power-menu.sh"
   }
 }
+
+````
+
+## `~/.config/waybar/scripts/power-menu.sh`
+
+````sh
+#!/usr/bin/env bash
+# dmenu-style power menu for waybar, shown with fuzzel
+choice=$(printf '%s\n' "lock" "suspend" "logout" "reboot" "shutdown" \
+  | fuzzel --dmenu --prompt "power> " --lines 5 --width 20)
+
+case "$choice" in
+  lock)     pidof hyprlock || hyprlock ;;
+  suspend)  systemctl suspend ;;
+  logout)   hyprctl dispatch exit ;;
+  reboot)   systemctl reboot ;;
+  shutdown) systemctl poweroff ;;
+esac
 
 ````
 
@@ -1692,6 +1724,15 @@ window#waybar { background: #222222; color: #eeeeee; }
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* system tray (Blueman) */
+#tray { padding: 0 8px; }
+#tray > .needs-attention { background: #bbbbbb; }
+#tray menu { background: #222222; color: #eeeeee; }
+
+/* power menu button */
+#custom-power { padding: 0 9px; }
+#custom-power:hover { background: #444444; }
 
 ````
 
@@ -1764,6 +1805,8 @@ exec-once = swayidle -w before-sleep 'loginctl lock-session; sleep 1' lock 'pido
 # polkit agent: Void installs it in /usr/libexec, Arch in /usr/lib/hyprpolkitagent
 exec-once = sh -c 'for p in /usr/libexec/hyprpolkitagent /usr/lib/hyprpolkitagent/hyprpolkitagent; do [ -x "$p" ] && exec "$p"; done'
 exec-once = gnome-keyring-daemon --start --components=secrets
+# Bluetooth tray icon (shows in Waybar's tray)
+exec-once = blueman-applet
 # exec-once = $terminal -e fish -C "fastfetch -c rice"
 
 env = XCURSOR_THEME,capitaine-cursors

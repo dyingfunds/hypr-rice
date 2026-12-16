@@ -74,6 +74,8 @@ rm -f "$HYPR/hyprland.lua"   # 0.49 ignores it; removing it avoids confusion
 mkdir -p "$HYPR/scripts"
 cp "$VOID/scripts/cycle-windows.sh" "$HYPR/scripts/"
 chmod +x "$HYPR/scripts/cycle-windows.sh"
+# Waybar power menu: no systemd on Void, elogind's loginctl does suspend/reboot/poweroff
+sed -i 's/systemctl \(suspend\|reboot\|poweroff\)/loginctl \1/' ~/.config/waybar/scripts/power-menu.sh
 
 # 7. cursor theme (not packaged on Void) ------------------------------------------------
 say "Installing capitaine-cursors"

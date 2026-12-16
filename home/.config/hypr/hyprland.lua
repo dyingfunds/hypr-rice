@@ -16,6 +16,8 @@ hl.on("hyprland.start", function()
     -- lock on lid close / suspend and on `loginctl lock-session` (Super+Shift+L)
     hl.exec_cmd([[swayidle -w before-sleep 'loginctl lock-session; sleep 1' lock 'pidof hyprlock || (hyprlock &)']])
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    -- Bluetooth tray icon (shows in Waybar's tray)
+    hl.exec_cmd("blueman-applet")
     -- hl.exec_cmd(terminal .. ' -e fish -C "fastfetch -c rice"')
 end)
 

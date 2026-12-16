@@ -5,7 +5,10 @@
   "height": 20,
   "spacing": 0,
   "modules-left": ["hyprland/workspaces", "custom/layout", "hyprland/window"],
-  "modules-right": ["pulseaudio", "network", "battery", "clock"],
+  "modules-right": ["tray", "pulseaudio", "network", "battery", "clock", "custom/power"],
+
+  // system tray: holds the Blueman Bluetooth icon
+  "tray": { "icon-size": 14, "spacing": 6 },
 
   "hyprland/workspaces": {
     "format": "{icon}",
@@ -59,5 +62,11 @@
     "format": "{:%Y-%m-%d %I:%M:%S %p}",
     "interval": 1,
     "tooltip": false
+  },
+  // power menu: left-click opens lock/suspend/logout/reboot/shutdown
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power menu",
+    "on-click": "~/.config/waybar/scripts/power-menu.sh"
   }
 }

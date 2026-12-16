@@ -16,6 +16,7 @@ waybar
 fuzzel                       # Super+P app launcher
 wmenu                        # Super+Shift+P dmenu-style command runner
 mako                         # notifications
+blueman                      # Bluetooth tray icon in Waybar
 
 # --- terminal + shell ---
 foot                         # fallback terminal styled like st

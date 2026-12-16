@@ -46,3 +46,12 @@ window#waybar { background: #222222; color: #eeeeee; }
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* system tray (Blueman) */
+#tray { padding: 0 8px; }
+#tray > .needs-attention { background: #bbbbbb; }
+#tray menu { background: #222222; color: #eeeeee; }
+
+/* power menu button */
+#custom-power { padding: 0 9px; }
+#custom-power:hover { background: #444444; }
