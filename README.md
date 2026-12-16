@@ -74,6 +74,31 @@ Everything else matches: look, gaps, colors, window rules and every keybind. All
 
 On Void, the fish `update`/`mirror`/`cleanup` abbreviations still call pacman. Change them to `sudo xbps-install -Su` and `sudo xbps-remove -Oo` if you use them.
 
+## Bootloader look (Limine)
+
+<img src="bootloader/limine-theme/wallpaper.png" width="600" alt="Boot menu wallpaper: cream paper with a hand-drawn blue and red illustration">
+
+The boot menu matches the rice's illumos/OpenIndiana theme: cream `#F7EED7` background, dark gray `#333333` text and highlights, the Terminus 8×16 bitmap font, no branding line, no help text, and the illustration above. It's for the **Limine** bootloader (version 8 or newer; CachyOS uses Limine by default). GRUB and systemd-boot can't use it.
+
+```bash
+sudo ./bootloader/install.sh
+```
+
+The script:
+1. finds `limine.conf` (in `/boot`, `/boot/limine`, `/boot/EFI/limine`, `/efi` or `/boot/efi`; or set `LIMINE_CONF=/path/to/limine.conf`);
+2. backs it up as `limine.conf.pre-rice-<date>`;
+3. adds the settings from `bootloader/theme.conf` at the top, and turns off (comments out) any of the same global settings you already had, such as CachyOS's own wallpaper and colors;
+4. copies `wallpaper.png` and `terminus-8x16.bin` into `limine-theme/` on the same partition as `limine.conf`, which is where `boot():/` points.
+
+Your boot entries are never touched, and running it again changes nothing. `sudo ./bootloader/install.sh --remove` takes the theme out and turns your old settings back on.
+
+Manual install: copy `bootloader/limine-theme/` next to your `limine.conf`, paste `bootloader/theme.conf` at the top of `limine.conf` above the first `/` entry, and delete or comment out any duplicate `wallpaper:`, `term_*`, `backdrop:` or `interface_*` lines.
+
+Notes:
+- The wallpaper is 1920×1080 and set to `stretched`, so other screen sizes stretch it. The framed "Welcome to CachyOS" box is part of the image, so it shows on any distro. Edit `wallpaper.png` to change it.
+- The original machine also has `timeout: 5`, `default_entry: 2` and `remember_last_entry: yes`. Those are boot behavior, not looks, so the script doesn't set them.
+- Terminus is under the SIL Open Font License.
+
 ## What's in the bundle
 
 | Path (under `home/`) | What it does |
@@ -95,6 +120,7 @@ On Void, the fish `update`/`mirror`/`cleanup` abbreviations still call pacman. C
 | `Pictures/Wallpapers/hills.jpg` | **The wallpaper in use** (swaybg + hyprlock) |
 | `Pictures/Wallpapers/plaid-carnations.png`, `wallhaven-r7yj8j.jpg` | Spare wallpapers that were also on the machine |
 | `preview/desktop.png` | Screenshot of the finished rice |
+| `bootloader/` (outside `home/`) | Limine boot menu theme: `theme.conf`, wallpaper, Terminus font, `install.sh` |
 | `void/` (outside `home/`) | Void Linux support: `hyprland.conf` for Hyprland 0.49, `scripts/cycle-windows.sh`, `packages.txt`, `install.sh`, bundled cursor theme |
 
 ## Keybinds
@@ -155,7 +181,8 @@ On Void, the fish `update`/`mirror`/`cleanup` abbreviations still call pacman. C
 ## Notes for an AI agent reproducing this
 
 - Treat `home/` as the source of truth: copy it 1:1 into `$HOME`. The appendix below is the same content for reading, not a second copy to apply.
-- Run `./install.sh` if the target runs Arch or CachyOS, or `./void/install.sh` on Void Linux. On another distro, map the names in `packages.txt` to that distro's packages and follow "Manual install". Hyprland ≥ 0.57 is required (see above).
+- Run `./install.sh` if the target runs Arch or CachyOS, or `./void/install.sh` on Void Linux.
+- The boot menu theme is separate and optional: `sudo ./bootloader/install.sh`, only if the machine boots with Limine. Never copy the original `limine.conf` entries; they hold that machine's disk UUID. On another distro, map the names in `packages.txt` to that distro's packages and follow "Manual install". Hyprland ≥ 0.57 is required (see above).
 - After copying, the only path to fix is `/home/ace` → the real `$HOME` in `~/.config/fuzzel/fuzzel.ini`. `hyprland.lua` already builds paths with `os.getenv("HOME")`.
 - The main terminal is **Quill** (`~/.local/bin/quill`), a small Rust terminal built from GitHub. If it can't be built, set `local terminal = "foot"` in `hyprland.lua` and `terminal=foot -e` in `fuzzel.ini`. `foot.ini` is already styled to match.
 - Autostart is in the `hl.on("hyprland.start", ...)` block: waybar, swaybg, mako, swayidle (locks before sleep), hyprpolkitagent.
@@ -1966,3 +1993,30 @@ next=$(hyprctl -j clients | jq -r --argjson ws "$ws" --arg active "$active" --ar
 
 ````
 
+## `bootloader/theme.conf (in the repo)`
+
+````ini
+# >>> illumos-style theme (managed by hypr-rice bootloader/install.sh)
+wallpaper: boot():/limine-theme/wallpaper.png
+wallpaper_style: stretched
+backdrop: F7EED7
+term_font: boot():/limine-theme/terminus-8x16.bin
+term_font_size: 8x16
+term_font_scale: 1x1
+term_font_spacing: 0
+term_background: ffF7EED7
+term_foreground: 333333
+term_background_bright: F7EED7
+term_foreground_bright: 333333
+term_palette: 333333;333333;333333;333333;333333;333333;333333;333333
+term_palette_bright: 333333;333333;333333;333333;333333;333333;333333;333333
+term_margin: 0
+term_margin_gradient: 0
+interface_branding:
+interface_branding_colour: 333333
+interface_help_hidden: yes
+interface_help_colour: 333333
+interface_help_colour_bright: 000000
+# <<< illumos-style theme
+
+````
